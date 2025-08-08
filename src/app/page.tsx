@@ -19,6 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useState } from 'react';
+import ImageLightbox from '@/components/ImageLightbox';
 
 export default function HomePage() {
   const { logos, votingSettings, fybWeekSettings } = useAppContext();
