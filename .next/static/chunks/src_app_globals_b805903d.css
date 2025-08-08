@@ -379,6 +379,10 @@ body {
   pointer-events: auto;
 }
 
+.visible {
+  visibility: visible;
+}
+
 .invisible {
   visibility: hidden;
 }
@@ -431,6 +435,10 @@ body {
 
 .left-3 {
   left: .75rem;
+}
+
+.left-4 {
+  left: 1rem;
 }
 
 .left-\[50\%\] {
@@ -489,10 +497,6 @@ body {
   top: 50%;
 }
 
-.left-4 {
-  left: 1rem;
-}
-
 .z-10 {
   z-index: 10;
 }
@@ -537,6 +541,11 @@ body {
 .my-1 {
   margin-top: .25rem;
   margin-bottom: .25rem;
+}
+
+.my-8 {
+  margin-top: 2rem;
+  margin-bottom: 2rem;
 }
 
 .mb-1 {
@@ -609,6 +618,10 @@ body {
 
 .mt-8 {
   margin-top: 2rem;
+}
+
+.ml-4 {
+  margin-left: 1rem;
 }
 
 .block {
@@ -888,6 +901,10 @@ body {
   width: 1px;
 }
 
+.w-\[50px\] {
+  width: 50px;
+}
+
 .w-\[80px\] {
   width: 80px;
 }
@@ -902,10 +919,6 @@ body {
 
 .w-full {
   width: 100%;
-}
-
-.w-\[50px\] {
-  width: 50px;
 }
 
 .min-w-0 {
@@ -1390,6 +1403,10 @@ body {
   background-color: hsl(var(--background));
 }
 
+.bg-black\/50 {
+  background-color: #00000080;
+}
+
 .bg-black\/80 {
   background-color: #000c;
 }
@@ -1466,10 +1483,6 @@ body {
 
 .bg-transparent {
   background-color: #0000;
-}
-
-.bg-black\/50 {
-  background-color: #00000080;
 }
 
 .bg-gradient-to-br {
@@ -1610,14 +1623,14 @@ body {
   padding-bottom: 1.5rem;
 }
 
-.py-8 {
-  padding-top: 2rem;
-  padding-bottom: 2rem;
-}
-
 .py-7 {
   padding-top: 1.75rem;
   padding-bottom: 1.75rem;
+}
+
+.py-8 {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
 }
 
 .pb-2 {
@@ -1711,6 +1724,11 @@ body {
   line-height: 2.5rem;
 }
 
+.text-6xl {
+  font-size: 3.75rem;
+  line-height: 1;
+}
+
 .text-\[0\.8rem\] {
   font-size: .8rem;
 }
@@ -1738,11 +1756,6 @@ body {
 .text-xs {
   font-size: .75rem;
   line-height: 1rem;
-}
-
-.text-6xl {
-  font-size: 3.75rem;
-  line-height: 1;
 }
 
 .font-bold {
@@ -1792,6 +1805,11 @@ body {
 
 .text-accent-foreground {
   color: hsl(var(--accent-foreground));
+}
+
+.text-amber-500 {
+  --tw-text-opacity: 1;
+  color: rgb(245 158 11 / var(--tw-text-opacity, 1));
 }
 
 .text-amber-800 {
@@ -1867,11 +1885,6 @@ body {
 .text-white {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
-}
-
-.text-amber-500 {
-  --tw-text-opacity: 1;
-  color: rgb(245 158 11 / var(--tw-text-opacity, 1));
 }
 
 .underline-offset-4 {
@@ -2096,6 +2109,10 @@ body {
   animation-timing-function: linear;
 }
 
+.paused {
+  animation-play-state: paused;
+}
+
 .file\:border-0::file-selector-button {
   border-width: 0;
 }
@@ -2185,6 +2202,11 @@ body {
   background-color: #22c55e1a;
 }
 
+.hover\:bg-green-600:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(22 163 74 / var(--tw-bg-opacity, 1));
+}
+
 .hover\:bg-muted:hover {
   background-color: hsl(var(--muted));
 }
@@ -2215,11 +2237,6 @@ body {
 
 .hover\:bg-sidebar-accent:hover {
   background-color: hsl(var(--sidebar-accent));
-}
-
-.hover\:bg-green-600:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(22 163 74 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:text-accent-foreground:hover {
