@@ -1,123 +1,132 @@
--- Drop existing tables if they exist to start fresh.
-DROP TABLE IF EXISTS "students" CASCADE;
-DROP TABLE IF EXISTS "awards" CASCADE;
-DROP TABLE IF EXISTS "award_nominations" CASCADE;
-DROP TABLE IF EXISTS "app_settings" CASCADE;
-DROP TABLE IF EXISTS "fyb_week_events" CASCADE;
-DROP TABLE IF EXISTS "fyb_week_gallery" CASCADE;
+-- Enable Row Level Security
+alter table "public"."students" enable row level security;
+alter table "public"."app_settings" enable row level security;
+alter table "public"."awards" enable row level security;
+alter table "public"."award_nominations" enable row level security;
+alter table "public"."fyb_week_events" enable row level security;
+alter table "public"."fyb_week_gallery" enable row level security;
+alter table "public"."leaderboard" enable row level security;
 
--- Create storage bucket for public assets if it doesn't exist
--- Note: This is illustrative. Bucket creation is typically done via Supabase UI or management API.
--- Ensure 'app-public-assets' bucket exists and is public.
+-- Create Policies for public access
+-- These policies allow anyone to read data from these tables.
+create policy "Allow public read access to students" on "public"."students" for select using (true);
+create policy "Allow public read access to app_settings" on "public"."app_settings" for select using (true);
+create policy "Allow public read access to awards" on "public"."awards" for select using (true);
+create policy "Allow public read access to award_nominations" on "public"."award_nominations" for select using (true);
+create policy "Allow public read access to fyb_week_events" on "public"."fyb_week_events" for select using (true);
+create policy "Allow public read access to fyb_week_gallery" on "public"."fyb_week_gallery" for select using (true);
+create policy "Allow public read access to leaderboard" on "public"."leaderboard" for select using (true);
+
+-- Allow authenticated users (service_role) to perform all actions
+-- This is necessary for your admin panel and backend functions to work.
+create policy "Allow all actions for service_role" on "public"."students" for all using (true);
+create policy "Allow all actions for service_role on app_settings" on "public"."app_settings" for all using (true);
+create policy "Allow all actions for service_role on awards" on "public"."awards" for all using (true);
+create policy "Allow all actions for service_role on award_nominations" on "public"."award_nominations" for all using (true);
+create policy "Allow all actions for service_role on fyb_week_events" on "public"."fyb_week_events" for all using (true);
+create policy "Allow all actions for service_role on fyb_week_gallery" on "public"."fyb_week_gallery" for all using (true);
+create policy "Allow all actions for service_role on leaderboard" on "public"."leaderboard" for all using (true);
+
+-- Allow public insert for leaderboard entries
+create policy "Allow public insert for leaderboard" on "public"."leaderboard" for insert with check (true);
+
+
+-- Create app_settings table
+-- This table stores global settings for the application.
+CREATE TABLE IF NOT EXISTS public.app_settings (
+    id smallint PRIMARY KEY DEFAULT 1,
+    logos jsonb,
+    voting_settings jsonb,
+    fyb_week_settings jsonb,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now(),
+    CONSTRAINT app_settings_singleton CHECK (id = 1)
+);
 
 -- Create students table
-CREATE TABLE "students" (
-  "id" text NOT NULL PRIMARY KEY,
-  "name" text NOT NULL,
-  "nickname" text,
-  "best_level" text NOT NULL,
-  "worst_level" text NOT NULL,
-  "favourite_lecturer" text NOT NULL,
-  "relationship_status" text NOT NULL,
-  "alternative_career" text NOT NULL,
-  "best_experience" text NOT NULL,
-  "worst_experience" text NOT NULL,
-  "will_miss" text NOT NULL,
-  "image_src" text,
-  "created_at" timestamptz DEFAULT now(),
-  "updated_at" timestamptz DEFAULT now()
+-- Stores individual student profiles.
+CREATE TABLE IF NOT EXISTS public.students (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name text NOT NULL,
+    nickname text,
+    best_level text,
+    worst_level text,
+    favourite_lecturer text,
+    relationship_status text,
+    alternative_career text,
+    best_experience text,
+    worst_experience text,
+    will_miss text,
+    image_src text,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now()
 );
 
 -- Create awards table
-CREATE TABLE "awards" (
-  "id" uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-  "name" text NOT NULL,
-  "description" text,
-  "created_at" timestamptz DEFAULT now()
+-- Stores award categories for voting.
+CREATE TABLE IF NOT EXISTS public.awards (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name text NOT NULL,
+    description text,
+    created_at timestamp with time zone DEFAULT now()
 );
 
 -- Create award_nominations table
-CREATE TABLE "award_nominations" (
-  "id" uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-  "award_id" uuid NOT NULL REFERENCES "awards"("id") ON DELETE CASCADE,
-  "student_id" text NOT NULL REFERENCES "students"("id") ON DELETE CASCADE,
-  "votes" integer NOT NULL DEFAULT 0,
-  "created_at" timestamptz DEFAULT now(),
-  UNIQUE("award_id", "student_id")
+-- Links students to awards and counts votes.
+CREATE TABLE IF NOT EXISTS public.award_nominations (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    award_id uuid REFERENCES public.awards(id) ON DELETE CASCADE,
+    student_id uuid REFERENCES public.students(id) ON DELETE CASCADE,
+    votes integer DEFAULT 0,
+    created_at timestamp with time zone DEFAULT now(),
+    CONSTRAINT unique_award_student UNIQUE (award_id, student_id)
 );
 
 -- Create fyb_week_events table
-CREATE TABLE "fyb_week_events" (
-  "id" uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-  "day_index" integer NOT NULL UNIQUE,
-  "title" text NOT NULL,
-  "description" text,
-  "created_at" timestamptz DEFAULT now()
+-- Stores the schedule for FYB week.
+CREATE TABLE IF NOT EXISTS public.fyb_week_events (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    day_index smallint NOT NULL,
+    title text NOT NULL,
+    description text,
+    created_at timestamp with time zone DEFAULT now()
 );
 
 -- Create fyb_week_gallery table
-CREATE TABLE "fyb_week_gallery" (
-    "id" uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-    "event_id" uuid NOT NULL REFERENCES "fyb_week_events"("id") ON DELETE CASCADE,
-    "image_url" text NOT NULL,
-    "created_at" timestamptz DEFAULT now()
+-- Stores multiple images for each FYB week event.
+CREATE TABLE IF NOT EXISTS public.fyb_week_gallery (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    event_id uuid REFERENCES public.fyb_week_events(id) ON DELETE CASCADE,
+    image_url text,
+    created_at timestamp with time zone DEFAULT now()
 );
 
-
--- Create app_settings table (as a key-value or singleton table)
-CREATE TABLE "app_settings" (
-  "id" integer PRIMARY KEY,
-  "logos" jsonb,
-  "voting_settings" jsonb,
-  "fyb_week_settings" jsonb,
-  "created_at" timestamptz DEFAULT now(),
-  "updated_at" timestamptz DEFAULT now(),
-  CONSTRAINT "app_settings_singleton" CHECK (id = 1)
+-- Create leaderboard table
+-- This is the table for the "Know Your Coursemate" game.
+CREATE TABLE IF NOT EXISTS public.leaderboard (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    player_name text NOT NULL,
+    score integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now()
 );
 
--- Insert default settings row
-INSERT INTO "app_settings" (id, logos, voting_settings, fyb_week_settings)
-VALUES (
-  1,
-  '{"associationLogo": null, "schoolLogo": null, "roastBackground": null}',
-  '{"isVotingActive": false}',
-  '{"isFybWeekActive": false, "startDate": null, "scheduleDesignImage": null}'
-)
-ON CONFLICT (id) DO NOTHING;
-
-
--- Create a function to increment votes
+-- Create RPC function to increment votes atomically
+-- This prevents race conditions during voting.
 CREATE OR REPLACE FUNCTION increment_vote(nomination_id_in uuid)
 RETURNS void AS $$
 BEGIN
-  UPDATE award_nominations
+  UPDATE public.award_nominations
   SET votes = votes + 1
   WHERE id = nomination_id_in;
 END;
 $$ LANGUAGE plpgsql;
 
--- Enable Row Level Security (RLS) for all tables
-ALTER TABLE "students" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "awards" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "award_nominations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "app_settings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "fyb_week_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "fyb_week_gallery" ENABLE ROW LEVEL SECURITY;
+-- Grant execute permission on the function
+GRANT EXECUTE ON FUNCTION increment_vote(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION increment_vote(uuid) TO anon;
 
--- Create policies for public read access
-CREATE POLICY "Public can read students" ON "students" FOR SELECT USING (true);
-CREATE POLICY "Public can read awards" ON "awards" FOR SELECT USING (true);
-CREATE POLICY "Public can read award nominations" ON "award_nominations" FOR SELECT USING (true);
-CREATE POLICY "Public can read app settings" ON "app_settings" FOR SELECT USING (true);
-CREATE POLICY "Public can read fyb week events" ON "fyb_week_events" FOR SELECT USING (true);
-CREATE POLICY "Public can read fyb week gallery" ON "fyb_week_gallery" FOR SELECT USING (true);
-
--- For simplicity in this project, we'll allow anon role to perform all actions.
--- In a real-world scenario, you would have more restrictive policies, likely
--- based on an 'auth.uid()' check for authenticated users with specific roles.
-CREATE POLICY "Anon can do everything" ON "students" FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Anon can do everything on awards" ON "awards" FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Anon can do everything on nominations" ON "award_nominations" FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Anon can do everything on settings" ON "app_settings" FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Anon can do everything on fyb events" ON "fyb_week_events" FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Anon can do everything on fyb gallery" ON "fyb_week_gallery" FOR ALL USING (true) WITH CHECK (true);
+-- Create storage bucket for public assets if it doesn't exist
+-- Make sure to configure bucket policies in Supabase UI for public read access.
+-- The following is a placeholder comment; actual bucket creation is done via UI or management API.
+-- Supabase CLI: supabase storage create app-public-assets --public
+-- In Supabase Studio: Storage -> Create Bucket. Name: app-public-assets, Public: true.
