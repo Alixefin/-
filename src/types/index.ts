@@ -1,5 +1,4 @@
 
-
 export interface Student {
   id: string; // Now a text field for manual entry
   name: string;
@@ -67,6 +66,13 @@ export interface FYBWeekGalleryImage {
     created_at?: string;
 }
 
+export interface LeaderboardEntry {
+    id: string; // uuid
+    player_name: string;
+    score: number;
+    created_at?: string;
+}
+
 
 export interface AppSettingsFromSupabase {
   id: number;
@@ -86,6 +92,7 @@ export interface AppState {
   fybWeekGallery: FYBWeekGalleryImage[];
   awards: Award[];
   nominations: AwardNomination[];
+  leaderboard: LeaderboardEntry[];
   adminPin: string; 
   isAdminLoggedIn: boolean;
 }

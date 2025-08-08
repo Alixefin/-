@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppContext } from '@/contexts/AppContext';
 import { AssociationLogoPlaceholder } from '@/components/icons/AssociationLogoPlaceholder';
 import { SchoolLogoPlaceholder } from '@/components/icons/SchoolLogoPlaceholder';
-import { Users, Award, X, CalendarDays } from 'lucide-react';
+import { Users, Award, X, CalendarDays, Gamepad2 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   AlertDialog,
@@ -144,6 +144,12 @@ export default function HomePage() {
               <Link href="/fyb-students">
                 <Users className="mr-3 h-6 w-6" />
                 Meet the Cyber Clan
+              </Link>
+            </Button>
+             <Button asChild size="lg" variant="secondary" className="font-headline text-lg py-8 shadow-lg transition-transform hover:scale-105">
+              <Link href="/game">
+                <Gamepad2 className="mr-3 h-6 w-6" />
+                Know Your Coursemate
               </Link>
             </Button>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

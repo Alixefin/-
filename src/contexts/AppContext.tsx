@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { Student, LogoSettings, VotingSettings, FYBWeekSettings, AppState, Award, AwardNomination, FYBWeekEvent, FYBWeekGalleryImage } from '@/types';
+import type { Student, LogoSettings, VotingSettings, FYBWeekSettings, AppState, Award, AwardNomination, FYBWeekEvent, FYBWeekGalleryImage, LeaderboardEntry } from '@/types';
 import { supabase } from '@/lib/supabaseClient';
 import { useToast } from "@/hooks/use-toast";
 import { v4 as uuidv4 } from 'uuid';
@@ -68,6 +68,7 @@ interface AppContextType extends AppState {
   updateFybWeekEvent: (eventData: FYBWeekEvent) => Promise<void>;
   addGalleryImage: (eventId: string, imageUrl: string) => Promise<void>;
   deleteGalleryImage: (imageId: string) => Promise<void>;
+  addLeaderboardEntry: (entry: Pick<LeaderboardEntry, 'player_name' | 'score'>) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -98,6 +99,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [nominations, setNominations] = useState<AwardNomination[]>([]);
   const [fybWeekEvents, setFybWeekEvents] = useState<FYBWeekEvent[]>([]);
   const [fybWeekGallery, setFybWeekGallery] = useState<FYBWeekGalleryImage[]>([]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isMounted, setIsMounted] = useState(false);
@@ -169,6 +171,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const fybGalleryRes = await supabase.from('fyb_week_gallery').select('*').order('created_at', { ascending: true });
         if (fybGalleryRes.error) console.error("Error fetching FYB gallery:", fybGalleryRes.error);
         else setFybWeekGallery(fybGalleryRes.data || []);
+
+        const leaderboardRes = await supabase.from('leaderboard').select('*').order('score', { ascending: false }).limit(20);
+        if (leaderboardRes.error) console.error("Error fetching leaderboard:", leaderboardRes.error);
+        else setLeaderboard(leaderboardRes.data || []);
+
 
       } catch (error: any) {
          console.error('An unexpected error occurred while loading initial data from Supabase:', error);
@@ -428,6 +435,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     
     setFybWeekGallery(prev => prev.filter(img => img.id !== imageId));
   };
+  
+  const addLeaderboardEntry = async (entry: Pick<LeaderboardEntry, 'player_name' | 'score'>) => {
+    if (!supabase) throw new Error("Supabase client not available.");
+    const { data, error } = await supabase.from('leaderboard').insert(entry).select().single();
+    if (error) throw error;
+    // Optimistically update the leaderboard
+    setLeaderboard(prev => [...prev, data].sort((a,b) => b.score - a.score).slice(0, 20));
+  };
 
 
   if (!isMounted || isLoading) {
@@ -444,6 +459,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       fybWeekGallery,
       awards,
       nominations,
+      leaderboard,
       adminPin: defaultAdminPin,
       isAdminLoggedIn, 
       loginAdmin, logoutAdmin,
@@ -458,6 +474,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       updateFybWeekEvent,
       addGalleryImage,
       deleteGalleryImage,
+      addLeaderboardEntry,
     }}>
       {children}
     </AppContext.Provider>

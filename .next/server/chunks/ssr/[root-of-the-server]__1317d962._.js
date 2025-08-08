@@ -342,17 +342,17 @@ const LoadingComponent = ()=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5
                 priority: true
             }, void 0, false, {
                 fileName: "[project]/src/contexts/AppContext.tsx",
-                lineNumber: 78,
+                lineNumber: 79,
                 columnNumber: 13
             }, this)
         }, void 0, false, {
             fileName: "[project]/src/contexts/AppContext.tsx",
-            lineNumber: 77,
+            lineNumber: 78,
             columnNumber: 9
         }, this)
     }, void 0, false, {
         fileName: "[project]/src/contexts/AppContext.tsx",
-        lineNumber: 76,
+        lineNumber: 77,
         columnNumber: 5
     }, this);
 const AppProvider = ({ children })=>{
@@ -364,6 +364,7 @@ const AppProvider = ({ children })=>{
     const [nominations, setNominations] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
     const [fybWeekEvents, setFybWeekEvents] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
     const [fybWeekGallery, setFybWeekGallery] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
+    const [leaderboard, setLeaderboard] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
     const [isAdminLoggedIn, setIsAdminLoggedIn] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
     const [isLoading, setIsLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(true);
     const [isMounted, setIsMounted] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
@@ -458,6 +459,11 @@ const AppProvider = ({ children })=>{
                 });
                 if (fybGalleryRes.error) console.error("Error fetching FYB gallery:", fybGalleryRes.error);
                 else setFybWeekGallery(fybGalleryRes.data || []);
+                const leaderboardRes = await __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$supabaseClient$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["supabase"].from('leaderboard').select('*').order('score', {
+                    ascending: false
+                }).limit(20);
+                if (leaderboardRes.error) console.error("Error fetching leaderboard:", leaderboardRes.error);
+                else setLeaderboard(leaderboardRes.data || []);
             } catch (error) {
                 console.error('An unexpected error occurred while loading initial data from Supabase:', error);
             } finally{
@@ -735,10 +741,20 @@ const AppProvider = ({ children })=>{
         if (error) throw error;
         setFybWeekGallery((prev)=>prev.filter((img)=>img.id !== imageId));
     };
+    const addLeaderboardEntry = async (entry)=>{
+        if (!__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$supabaseClient$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["supabase"]) throw new Error("Supabase client not available.");
+        const { data, error } = await __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$supabaseClient$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["supabase"].from('leaderboard').insert(entry).select().single();
+        if (error) throw error;
+        // Optimistically update the leaderboard
+        setLeaderboard((prev)=>[
+                ...prev,
+                data
+            ].sort((a, b)=>b.score - a.score).slice(0, 20));
+    };
     if (!isMounted || isLoading) {
         return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(LoadingComponent, {}, void 0, false, {
             fileName: "[project]/src/contexts/AppContext.tsx",
-            lineNumber: 434,
+            lineNumber: 449,
             columnNumber: 12
         }, this);
     }
@@ -753,6 +769,7 @@ const AppProvider = ({ children })=>{
             fybWeekGallery,
             awards,
             nominations,
+            leaderboard,
             adminPin: defaultAdminPin,
             isAdminLoggedIn,
             loginAdmin,
@@ -771,12 +788,13 @@ const AppProvider = ({ children })=>{
             submitVotes,
             updateFybWeekEvent,
             addGalleryImage,
-            deleteGalleryImage
+            deleteGalleryImage,
+            addLeaderboardEntry
         },
         children: children
     }, void 0, false, {
         fileName: "[project]/src/contexts/AppContext.tsx",
-        lineNumber: 438,
+        lineNumber: 453,
         columnNumber: 5
     }, this);
 };
